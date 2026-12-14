@@ -31,11 +31,15 @@ export default defineConfig({
       injectRegister: false,
       manifest: false,
       includeAssets: [
-        'favicon.svg',
+        'favicon.ico',
+        'favicon-16.png',
+        'favicon-32.png',
+        'favicon-48.png',
         'pwa-192.png',
         'pwa-512.png',
         'pwa-maskable-512.png',
         'apple-touch-icon.png',
+        'og.png',
       ],
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff,woff2}'],

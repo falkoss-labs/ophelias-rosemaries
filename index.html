@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="48x48" href="./favicon-48.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./manifest.webmanifest" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -11,6 +14,23 @@
       content="Ophelia's Rosemaries is a quiet desk for letters between friends. A letter stays sealed until the day you chose, then opens like post."
     />
     <meta name="theme-color" content="#141c18" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Rosemaries" />
+    <meta property="og:title" content="Ophelia's Rosemaries" />
+    <meta
+      property="og:description"
+      content="Ophelia's Rosemaries is a quiet desk for letters between friends. A letter stays sealed until the day you chose, then opens like post."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="./og.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Ophelia's Rosemaries" />
+    <meta
+      name="twitter:description"
+      content="Letters that arrive sealed and open on their day."
+    />
+    <meta name="twitter:image" content="./og.png" />
     <meta
       http-equiv="Content-Security-Policy"
       content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' http://localhost:* http://127.0.0.1:* https://*.drand.sh https://api.drand.sh wss: ws:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
