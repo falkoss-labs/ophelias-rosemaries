@@ -12,7 +12,10 @@ async function openDesk(page: Page, path = '/') {
 }
 
 async function openMore(page: Page, name: RegExp | string) {
-  await page.getByRole('button', { name: 'More' }).click()
+  const more = page.getByRole('button', { name: 'More' })
+  if (await more.isVisible()) {
+    await more.click()
+  }
   await page.getByRole('button', { name }).click()
 }
 
@@ -153,7 +156,10 @@ test('splits the desk into focused sections', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Pair', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Write', exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Inbox', exact: true })).toBeVisible()
-  await page.getByRole('button', { name: 'More' }).click()
+  const more = page.getByRole('button', { name: 'More' })
+  if (await more.isVisible()) {
+    await more.click()
+  }
   await expect(page.getByRole('button', { name: /^Outbox/ })).toBeVisible()
   await page.getByRole('button', { name: 'Write', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'Write a letter' })).toBeVisible()

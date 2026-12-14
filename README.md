@@ -20,7 +20,10 @@ Requirements:
 - pnpm
 - Nix optional, through the included development flake
 
+The shared look lives in the [Ophelia's Flowers](https://github.com/freddie-freeloader/ophelias-flowers) submodule at `vendor/ophelias-flowers`.
+
 ```bash
+git submodule update --init
 nix develop
 pnpm install
 pnpm dev
@@ -68,7 +71,7 @@ flowchart LR
 
 ### Elm
 
-Elm owns the desk UI and application state:
+Elm owns the desk UI and application state. Shared pieces (the top bar, buttons, fields, choices, welcome, install hint, wax seal, and letter cards) come from Ophelia's Flowers. Rosemaries keeps its own desk, letters, and pairing:
 
 - your name and letter address;
 - manual invitation and answer state;
