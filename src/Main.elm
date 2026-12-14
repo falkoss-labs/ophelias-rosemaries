@@ -1,7 +1,17 @@
 port module Main exposing (main)
 
 import Browser
-import Html exposing (Html, aside, button, details, div, form, h1, h2, header, img, input, label, nav, p, span, strong, summary, text, textarea)
+import Flowers.Brand as Brand
+import Flowers.Button as Button
+import Flowers.Choice as Choice
+import Flowers.Field as Field
+import Flowers.InstallHint as InstallHint
+import Flowers.LetterCard as LetterCard
+import Flowers.SectionNav as SectionNav
+import Flowers.TopBar as TopBar
+import Flowers.WaxSeal as WaxSeal
+import Flowers.Welcome as FlowersWelcome
+import Html exposing (Html, button, details, div, form, h1, h2, img, label, p, span, strong, summary, text)
 import Html.Attributes exposing (alt, attribute, class, disabled, for, id, placeholder, readonly, rows, src, type_, value)
 import Html.Events exposing (onClick, onInput, onSubmit)
 import Json.Decode as D
@@ -504,16 +514,19 @@ update msg model =
             ( { model | moreOpen = not model.moreOpen }, Cmd.none )
 
         SubmitWelcome ->
-            let
-                trimmed =
-                    String.trim model.name
-            in
-            if trimmed == "" then
-                ( { model | nameError = "Tell your friend what to call you." }, Cmd.none )
+            if model.submitting then
+                ( model, Cmd.none )
             else
-                ( { model | name = trimmed, nameError = "", submitting = True }
-                , initializeIdentity (E.object [ ( "name", E.string trimmed ) ])
-                )
+                let
+                    trimmed =
+                        String.trim model.name
+                in
+                if trimmed == "" then
+                    ( { model | nameError = "Tell your friend what to call you." }, Cmd.none )
+                else
+                    ( { model | name = trimmed, nameError = "", submitting = True }
+                    , initializeIdentity (E.object [ ( "name", E.string trimmed ) ])
+                    )
 
         NameChanged value ->
             ( { model | name = value, nameError = "" }, Cmd.none )
@@ -1154,7 +1167,7 @@ view model =
         Booting ->
             div [ class "boot" ]
                 [ div []
-                    [ span [ class "sprig", attribute "aria-hidden" "true" ] []
+                    [ sprig
                     , p [] [ text "Opening the desk…" ]
                     ]
                 ]
@@ -1164,19 +1177,18 @@ view model =
 
         Ready ->
             div [ class "app" ]
-                [ header [ class "topbar" ]
-                    [ button [ type_ "button", class "brand", onClick (Go Desk) ]
-                        [ span [ class "sprig", attribute "aria-hidden" "true" ] []
-                        , span [ class "brand-copy" ]
-                            [ span [ class "brand-kicker" ] [ text "Ophelia's" ]
-                            , span [ class "brand-title" ] [ text "Rosemaries" ]
-                            ]
-                        ]
-                    , nav [ class "section-nav", attribute "aria-label" "Sections" ]
-                        [ navButton "Desk" (model.page == Desk) (Go Desk)
-                        , navButton "Write" (model.page == Compose) (Go Compose)
-                        , navButton "Inbox" (model.page == Inbox) (Go Inbox)
-                        , navButton "Pair" (model.page == Pair) (Go Pair)
+                [ TopBar.view []
+                    [ Brand.view
+                        { onPress = Go Desk
+                        , mark = sprig
+                        , kicker = "Ophelia's"
+                        , title = "Rosemaries"
+                        }
+                    , SectionNav.bar [ attribute "aria-label" "Sections" ]
+                        [ sectionTab "Desk" (model.page == Desk) (Go Desk)
+                        , sectionTab "Write" (model.page == Compose) (Go Compose)
+                        , sectionTab "Inbox" (model.page == Inbox) (Go Inbox)
+                        , sectionTab "Pair" (model.page == Pair) (Go Pair)
                         , moreMenu model
                         ]
                     , themeButton model
@@ -1216,25 +1228,37 @@ view model =
 welcome : Model -> Html Msg
 welcome model =
     div [ class "app" ]
-        [ div [ class "topbar" ]
+        [ TopBar.view []
             [ span [ class "brand-copy" ]
                 [ span [ class "brand-kicker" ] [ text "Ophelia's" ]
                 , span [ class "brand-title" ] [ text "Rosemaries" ]
                 ]
             , themeButton model
             ]
-        , div [ class "welcome" ]
-            [ span [ class "sprig", attribute "aria-hidden" "true" ] []
-            , h1 [] [ text "Welcome" ]
-            , p [ class "lede" ] [ text "Ophelia's Rosemaries is a small desk for letters between two friends." ]
-            , p [ class "lede" ] [ text "You write whenever you like, and seal each letter for a day. It stays closed until that day arrives." ]
-            , p [ class "lede" ] [ text "To pass a letter across, you both need to be here together. There is no mailbox in between." ]
-            , p [ class "lede" ] [ text "The desk itself opens again without a connection. Sealing, opening, and sending a letter still need one." ]
-            , form [ onSubmit SubmitWelcome ]
+        , form [ class "welcome-desk", onSubmit SubmitWelcome ]
+            [ FlowersWelcome.view
+                { title = "Welcome"
+                , mark = sprig
+                , ledes =
+                    [ "Ophelia's Rosemaries is a small desk for letters between two friends."
+                    , "You write whenever you like, and seal each letter for a day. It stays closed until that day arrives."
+                    , "To pass a letter across, you both need to be here together. There is no mailbox in between."
+                    , "The desk itself opens again without a connection. Sealing, opening, and sending a letter still need one."
+                    ]
+                , storyTitle = ""
+                , story = []
+                , beginLabel =
+                    if model.submitting then
+                        "Opening…"
+
+                    else
+                        "Open my desk"
+                , onBegin = SubmitWelcome
+                }
+            , div [ class "welcome-name" ]
                 [ label [ class "lbl", for "welcome-name" ] [ text "Your name" ]
-                , input
-                    ([ class "field"
-                     , id "welcome-name"
+                , Field.input
+                    ([ id "welcome-name"
                      , type_ "text"
                      , value model.name
                      , placeholder "A name they will know"
@@ -1243,18 +1267,7 @@ welcome model =
                      ]
                         ++ described "welcome-name-error" model.nameError
                     )
-                    []
                 , fieldError "welcome-name-error" model.nameError
-                , div [ class "actions" ]
-                    [ button [ class "btn btn-primary", type_ "submit", disabled model.submitting ]
-                        [ text
-                            (if model.submitting then
-                                "Opening…"
-                             else
-                                "Open my desk"
-                            )
-                        ]
-                    ]
                 ]
             ]
         ]
@@ -1270,26 +1283,29 @@ deskHome model =
             List.length (List.filter (\item -> item.status /= "sent") model.outbox)
     in
     div [ class "home" ]
-        [ span [ class "sprig", attribute "aria-hidden" "true" ] []
+        [ sprig
         , p [ class "today" ] [ text (formatDate model.zone model.now) ]
         , h1 [] [ text (greeting model.zone model.now model.name) ]
         , p [ class "lede" ] [ text "Write whenever you like. Each letter opens on the day you choose." ]
         , if model.online then
             text ""
+
           else
             offlineNote "You are offline. You can still read and write here."
         , div [ class "counts" ]
             [ p [] [ text (sealedSentence sealedCount) ]
             , if waitingCount == 0 then
                 text ""
+
               else
                 p [] [ text (waitingSentence waitingCount) ]
             ]
         , div [ class "actions" ]
             [ if sealedCount > 0 then
-                button [ type_ "button", class "btn btn-primary", onClick (Go Inbox) ] [ text "Open your letters" ]
+                primaryButton [ onClick (Go Inbox) ] "Open your letters"
+
               else
-                button [ type_ "button", class "btn btn-primary", onClick (Go Compose) ] [ text "Write a letter" ]
+                primaryButton [ onClick (Go Compose) ] "Write a letter"
             ]
         ]
 
@@ -1304,11 +1320,13 @@ pairPage model =
                     [ p [ class "lede" ] [ text "When you are both here, a letter can pass between you." ]
                     , p [ class "quiet" ] [ text "A link only helps the two desks find each other. It does not carry the letter." ]
                     ]
+
               else
                 text ""
             , p [ class "quiet" ] [ text "Inviting, joining, and receiving a letter need a connection." ]
             , if model.online then
                 text ""
+
               else
                 offlineNote "You are offline. Reaching your friend can wait."
             , p
@@ -1320,35 +1338,37 @@ pairPage model =
             ]
         , if model.connectionStatus == "Connected" then
             connectedStep
+
           else
             pairStep model
         , div [ class "row" ]
-            [ button [ type_ "button", class "btn btn-ghost", onClick ResetConnection ] [ text "Reset connection" ]
+            [ ghostButton [ onClick ResetConnection ] "Reset connection"
             ]
         , div [ class "card" ]
-            [ button
-                [ type_ "button"
-                , class "btn btn-ghost"
-                , attribute "aria-expanded" (boolAttr model.showDetails)
+            [ ghostButton
+                [ attribute "aria-expanded" (boolAttr model.showDetails)
                 , onClick ToggleDetails
                 ]
-                [ text "Details" ]
+                "Details"
             , if model.showDetails then
                 div []
                     [ p [ class "meta mono" ]
                         [ text
                             (if model.iceDetails == "" then
                                 "No connection notes yet."
+
                              else
                                 model.iceDetails
                             )
                         ]
                     , if List.isEmpty model.debugLogs then
                         p [ class "meta" ] [ text "No recent notes." ]
+
                       else
                         div [ class "log" ] (List.map (\line -> p [ class "mono" ] [ text line ]) model.debugLogs)
-                    , button [ type_ "button", class "btn btn-ghost", onClick ClearDebugLog ] [ text "Clear" ]
+                    , ghostButton [ onClick ClearDebugLog ] "Clear"
                     ]
+
               else
                 text ""
             ]
@@ -1362,7 +1382,7 @@ connectedStep =
         [ h2 [] [ text "You are connected" ]
         , p [ class "quiet" ] [ text "A letter can cross whenever you like. This page can stay open while it does." ]
         , div [ class "row" ]
-            [ button [ type_ "button", class "btn btn-primary", onClick (Go Compose) ] [ text "Write a letter" ]
+            [ primaryButton [ onClick (Go Compose) ] "Write a letter"
             ]
         ]
 
@@ -1410,10 +1430,11 @@ invitePrepare model =
         , p [ class "quiet" ] [ text "This prepares a link your friend can open on their desk. It works when you are both here. The link does not deliver a letter." ]
         , if model.preparingOffer then
             p [ class "quiet" ] [ text "Preparing an invitation…" ]
+
           else
             div [ class "row" ]
-                [ button [ type_ "button", class "btn btn-primary", onClick CreateOffer ] [ text "Create an invitation" ]
-                , button [ type_ "button", class "btn btn-ghost", onClick BackToRoles ] [ text "Back" ]
+                [ primaryButton [ onClick CreateOffer ] "Create an invitation"
+                , ghostButton [ onClick BackToRoles ] "Back"
                 ]
         ]
 
@@ -1426,7 +1447,7 @@ inviteSend model =
         , shareBody model "invitation-link" "Invitation link" "Invitation code" "your-invitation" "Invitation text" "The invitation text can be copied and pasted instead." CopyInvitation "invitation" "Copy invitation text"
         , p [ class "quiet" ] [ text "Their answer comes back to this same page." ]
         , div [ class "row" ]
-            [ button [ type_ "button", class "btn btn-ghost", onClick ShowAnswerStep ] [ text "Their answer" ]
+            [ ghostButton [ onClick ShowAnswerStep ] "Their answer"
             ]
         ]
 
@@ -1438,14 +1459,16 @@ inviteAnswer model =
             [ h2 [] [ text "An answer" ]
             , p [ class "quiet" ] [ text "Reading their answer…" ]
             ]
+
     else if model.strayAnswer then
         div [ class "card" ]
             [ h2 [] [ text "An answer arrived" ]
             , p [ class "quiet" ] [ text "This answer belongs on the desk that created the invitation. It can be opened or pasted there. A different desk does not remember that invitation." ]
             , div [ class "row" ]
-                [ button [ type_ "button", class "btn btn-ghost", onClick BackToRoles ] [ text "Back" ]
+                [ ghostButton [ onClick BackToRoles ] "Back"
                 ]
             ]
+
     else
         div [ class "card" ]
             [ h2 [] [ text "Their answer" ]
@@ -1454,14 +1477,15 @@ inviteAnswer model =
                 div []
                     [ p [ class "quiet" ] [ text "Their answer is here, whenever you want to connect." ]
                     , div [ class "row" ]
-                        [ button [ type_ "button", class "btn btn-primary", onClick SetRemoteAnswer ] [ text "Connect" ]
-                        , button [ type_ "button", class "btn btn-ghost", onClick UseDifferentAnswer ] [ text "Paste a different answer" ]
+                        [ primaryButton [ onClick SetRemoteAnswer ] "Connect"
+                        , ghostButton [ onClick UseDifferentAnswer ] "Paste a different answer"
                         ]
                     ]
+
               else
                 div []
                     [ label [ class "lbl", for "friend-answer" ] [ text "Their link or answer" ]
-                    , textarea
+                    , Field.area
                         ([ class "field mono"
                          , id "friend-answer"
                          , rows 3
@@ -1472,11 +1496,10 @@ inviteAnswer model =
                          ]
                             ++ described "friend-answer-error" model.pairAnswerError
                         )
-                        []
                     , fieldError "friend-answer-error" model.pairAnswerError
                     , div [ class "row" ]
-                        [ button [ type_ "button", class "btn btn-primary", onClick SetRemoteAnswer ] [ text "Connect" ]
-                        , button [ type_ "button", class "btn btn-ghost", onClick BackToInvitation ] [ text "Back" ]
+                        [ primaryButton [ onClick SetRemoteAnswer ] "Connect"
+                        , ghostButton [ onClick BackToInvitation ] "Back"
                         ]
                     ]
             ]
@@ -1489,32 +1512,35 @@ joinPrepare model =
             [ h2 [] [ text "Joining" ]
             , p [ class "quiet" ] [ text "An answer is being prepared." ]
             ]
+
     else if model.readingShare && model.pastedInvitation == "" then
         div [ class "card" ]
             [ h2 [] [ text "A friend invited you" ]
             , p [ class "quiet" ] [ text "Reading their invitation…" ]
             , div [ class "row" ]
-                [ button [ type_ "button", class "btn btn-ghost", onClick NotNow ] [ text "Not now" ]
+                [ ghostButton [ onClick NotNow ] "Not now"
                 ]
             ]
+
     else if model.invitationFromLink && model.pastedInvitation /= "" then
         div [ class "card" ]
             [ h2 [] [ text "A friend invited you" ]
             , p [ class "quiet" ] [ text "Their invitation is here. You can join whenever you like. It does not send a letter, and it works when you are both on your desks." ]
             , div [ class "row" ]
-                [ button [ type_ "button", class "btn btn-primary", onClick AcceptOffer ] [ text "Join them" ]
-                , button [ type_ "button", class "btn btn-ghost", onClick NotNow ] [ text "Not now" ]
+                [ primaryButton [ onClick AcceptOffer ] "Join them"
+                , ghostButton [ onClick NotNow ] "Not now"
                 ]
             , div [ class "row" ]
-                [ button [ type_ "button", class "btn btn-ghost", onClick UseDifferentInvitation ] [ text "Paste a different invitation" ]
+                [ ghostButton [ onClick UseDifferentInvitation ] "Paste a different invitation"
                 ]
             ]
+
     else
         div [ class "card" ]
             [ h2 [] [ text "Join a friend" ]
             , p [ class "quiet" ] [ text "A link or an invitation can be pasted here. Opening it does not send a letter. It works when you are both on your desks." ]
             , label [ class "lbl", for "friend-invitation" ] [ text "Their link or invitation" ]
-            , textarea
+            , Field.area
                 ([ class "field mono"
                  , id "friend-invitation"
                  , rows 3
@@ -1525,11 +1551,10 @@ joinPrepare model =
                  ]
                     ++ described "friend-invitation-error" model.pairInviteError
                 )
-                []
             , fieldError "friend-invitation-error" model.pairInviteError
             , div [ class "row" ]
-                [ button [ type_ "button", class "btn btn-primary", onClick AcceptOffer ] [ text "Create an answer" ]
-                , button [ type_ "button", class "btn btn-ghost", onClick BackToRoles ] [ text "Back" ]
+                [ primaryButton [ onClick AcceptOffer ] "Create an answer"
+                , ghostButton [ onClick BackToRoles ] "Back"
                 ]
             ]
 
@@ -1550,23 +1575,27 @@ shareBody model linkId linkLabel qrAlt textId textLabel hint copyMsg copyKey cop
         envelope =
             if textId == "your-answer" then
                 model.createdAnswer
+
             else
                 model.createdInvitation
     in
     if not model.shareReady then
         p [ class "quiet" ] [ text "Preparing a link…" ]
+
     else if model.shareUrl == "" then
         div []
             [ p [ class "quiet" ] [ text "A link could not be made. The text is here instead." ]
             , signalText textId textLabel envelope copyMsg copyKey copyLabel model
             ]
+
     else
         div []
             [ linkField linkId linkLabel model.shareUrl
             , div [ class "row" ]
-                [ button [ type_ "button", class "btn btn-primary", onClick CopyShareLink ] [ text "Copy link" ]
+                [ primaryButton [ onClick CopyShareLink ] "Copy link"
                 , if model.canShare && model.shareUrl /= "" then
-                    button [ type_ "button", class "btn btn-ghost", onClick ShareLink ] [ text "Share link" ]
+                    ghostButton [ onClick ShareLink ] "Share link"
+
                   else
                     text ""
                 , copiedMark "link" model
@@ -1584,7 +1613,7 @@ linkField : String -> String -> String -> Html msg
 linkField fieldId labelText url =
     div []
         [ label [ class "lbl", for fieldId ] [ text labelText ]
-        , textarea
+        , Field.area
             [ class "field mono share-link"
             , id fieldId
             , rows 2
@@ -1593,7 +1622,6 @@ linkField fieldId labelText url =
             , placeholder "A link will appear here"
             , attribute "spellcheck" "false"
             ]
-            []
         ]
 
 
@@ -1601,6 +1629,7 @@ pairQr : String -> String -> Html msg
 pairQr labelText qr =
     if qr == "" then
         text ""
+
     else
         img [ class "pair-qr", src qr, alt labelText ] []
 
@@ -1609,16 +1638,15 @@ signalText : String -> String -> String -> Msg -> String -> String -> Model -> H
 signalText fieldId labelText envelope copyMsg copyKey copyLabel model =
     div []
         [ label [ class "lbl", for fieldId ] [ text labelText ]
-        , textarea
+        , Field.area
             [ class "field mono"
             , id fieldId
             , rows 3
             , readonly True
             , value envelope
             ]
-            []
         , div [ class "row" ]
-            [ button [ type_ "button", class "btn btn-ghost", onClick copyMsg ] [ text copyLabel ]
+            [ ghostButton [ onClick copyMsg ] copyLabel
             , copiedMark copyKey model
             ]
         ]
@@ -1628,6 +1656,7 @@ copiedMark : String -> Model -> Html msg
 copiedMark key model =
     if model.copied == key then
         span [ class "copied" ] [ text "Copied" ]
+
     else
         text ""
 
@@ -1637,45 +1666,43 @@ identityCard model =
     div [ class "card" ]
         [ h2 [] [ text "Your desk" ]
         , label [ class "lbl", for "desk-name" ] [ text "Your name" ]
-        , input
-            ([ class "field"
-             , id "desk-name"
+        , Field.input
+            ([ id "desk-name"
              , type_ "text"
              , value model.name
              , onInput NameChanged
              ]
                 ++ described "desk-name-error" model.nameError
             )
-            []
         , fieldError "desk-name-error" model.nameError
         , div [ class "row" ]
-            [ button [ type_ "button", class "btn btn-ghost", onClick SaveIdentity ] [ text "Save name" ]
+            [ ghostButton [ onClick SaveIdentity ] "Save name"
             ]
         , p [ class "lbl" ] [ text "Your letter address" ]
         , p [ class "mono address" ] [ text (if model.address == "" then "Preparing your address…" else model.address) ]
         , div [ class "row" ]
-            [ button [ type_ "button", class "btn btn-ghost", onClick CopyAddress ] [ text "Copy address" ]
+            [ ghostButton [ onClick CopyAddress ] "Copy address"
             , if model.copied == "address" then
                 span [ class "copied" ] [ text "Copied" ]
+
               else
                 text ""
             ]
         , h2 [ class "today" ] [ text "Keep a backup" ]
         , p [ class "quiet" ] [ text "This file holds the keys to your desk. Keep it private." ]
         , div [ class "row" ]
-            [ button [ type_ "button", class "btn btn-ghost", onClick ExportIdentity ] [ text "Create backup" ]
-            , button [ type_ "button", class "btn btn-ghost", onClick CopyBackup ] [ text "Copy backup" ]
-            , button [ type_ "button", class "btn btn-ghost", onClick DownloadIdentity ] [ text "Download" ]
+            [ ghostButton [ onClick ExportIdentity ] "Create backup"
+            , ghostButton [ onClick CopyBackup ] "Copy backup"
+            , ghostButton [ onClick DownloadIdentity ] "Download"
             ]
-        , textarea
+        , Field.area
             [ class "field mono"
             , rows 4
             , readonly True
             , value model.identityBackup
             ]
-            []
         , label [ class "lbl", for "restore-json" ] [ text "Backup to restore" ]
-        , textarea
+        , Field.area
             [ class "field mono"
             , id "restore-json"
             , rows 5
@@ -1683,10 +1710,9 @@ identityCard model =
             , placeholder "Paste backup JSON"
             , onInput ImportIdentityChanged
             ]
-            []
         , div [ class "row" ]
-            [ button [ type_ "button", class "btn btn-primary", onClick RequestIdentityRestore ] [ text "Restore backup" ]
-            , button [ type_ "button", class "btn btn-ghost", onClick ImportIdentityFile ] [ text "Import file" ]
+            [ primaryButton [ onClick RequestIdentityRestore ] "Restore backup"
+            , ghostButton [ onClick ImportIdentityFile ] "Import file"
             ]
         ]
 
@@ -1697,6 +1723,7 @@ composer model =
         found =
             if model.composeTried then
                 problems model
+
             else
                 Problems "" "" ""
 
@@ -1707,17 +1734,15 @@ composer model =
         [ h1 [] [ text "Write a letter" ]
         , p [ class "lede" ] [ text "Seal it for a day. It opens then, and not before." ]
         , label [ class "lbl", for "friend-name" ] [ text "Their name" ]
-        , input
-            [ class "field"
-            , id "friend-name"
+        , Field.input
+            [ id "friend-name"
             , type_ "text"
             , value model.friendName
             , placeholder "Sam"
             , onInput FriendNameChanged
             ]
-            []
         , label [ class "lbl", for "their-address" ] [ text "Their address" ]
-        , textarea
+        , Field.area
             ([ class "field mono"
              , id "their-address"
              , rows 2
@@ -1728,21 +1753,20 @@ composer model =
              ]
                 ++ described "their-address-error" found.recipient
             )
-            []
         , fieldError "their-address-error" found.recipient
         , fieldError "contact-error" model.contactError
         , div [ class "row" ]
-            [ button [ type_ "button", class "btn btn-ghost", onClick AddRecipientContact ] [ text "Save to contacts" ]
-            , button [ type_ "button", class "btn btn-ghost", onClick SaveDraft ] [ text "Save draft" ]
+            [ ghostButton [ onClick AddRecipientContact ] "Save to contacts"
+            , ghostButton [ onClick SaveDraft ] "Save draft"
             ]
         , if List.isEmpty model.contacts then
             text ""
+
           else
             div [ class "chips" ] (List.map contactChip model.contacts)
         , label [ class "lbl", for "subject" ] [ text "Subject" ]
-        , input
-            ([ class "field"
-             , id "subject"
+        , Field.input
+            ([ id "subject"
              , type_ "text"
              , value model.subject
              , placeholder "A small heading"
@@ -1750,7 +1774,6 @@ composer model =
              ]
                 ++ described "subject-error" found.subject
             )
-            []
         , fieldError "subject-error" found.subject
         , p [ class "lbl" ] [ text "When it opens" ]
         , div [ class "choices", attribute "role" "group", attribute "aria-label" "When it opens" ]
@@ -1760,27 +1783,27 @@ composer model =
             , choiceButton "Choose a date" (isCustom choice) (ChooseRelease (CustomDay (customDate choice)))
             , if model.dev then
                 choiceButton "1 second (test)" (choice == TestSecond) (ChooseRelease TestSecond)
+
               else
                 text ""
             ]
         , if isCustom choice then
             div []
                 [ label [ class "lbl", for "open-on" ] [ text "Open on" ]
-                , input
-                    [ class "field"
-                    , id "open-on"
+                , Field.input
+                    [ id "open-on"
                     , type_ "date"
                     , value (customDate choice)
                     , onInput CustomDateChanged
                     ]
-                    []
                 ]
+
           else
             text ""
         , fieldError "open-date-error" model.openDateError
         , p [ class "meta" ] [ text (releaseSummary model.zone model.now choice) ]
         , label [ class "lbl", for "letter-body" ] [ text "The letter" ]
-        , textarea
+        , Field.area
             ([ class "field letter-body"
              , id "letter-body"
              , rows 11
@@ -1790,18 +1813,14 @@ composer model =
              ]
                 ++ described "letter-body-error" found.body
             )
-            []
         , fieldError "letter-body-error" found.body
         , p [ class "quiet" ] [ text "A draft stays on this desk. Sealing it for its day needs a connection. Sending it needs your friend here too." ]
         , if model.online then
             text ""
+
           else
             offlineNote "You are offline. You can keep writing."
-        , button [ type_ "button", class "seal-button", onClick PrepareEnvelope ]
-            [ span [ class "seal-wax", attribute "aria-hidden" "true" ]
-                [ span [ class "sprig-on-wax" ] [] ]
-            , span [ class "seal-caption" ] [ text "Seal & send" ]
-            ]
+        , WaxSeal.button [ onClick PrepareEnvelope ] sprigOnWax "Seal & send"
         ]
 
 
@@ -1813,10 +1832,12 @@ inboxPage model =
         , p [ class "quiet" ] [ text "Letters already here stay on this desk. Opening a seal needs a connection, to see whether its day has come." ]
         , if model.online then
             text ""
+
           else
             offlineNote "You are offline. Letters already open stay here."
         , if List.isEmpty model.sealed && List.isEmpty model.inbox then
             p [ class "quiet" ] [ text "No letters yet. When one arrives, it waits here with its seal until the day you chose." ]
+
           else
             text ""
         , div [ class "stack" ]
@@ -1838,40 +1859,38 @@ sealedCard model letter =
         opening =
             model.openingKey == letter.raw
     in
-    div [ class ("card letter-card" ++ (if opening then " is-opening" else "")) ]
-        [ span [ class "wax-dot", attribute "aria-hidden" "true" ] []
-        , p [ class "eyebrow" ] [ text "Sealed" ]
+    letterSheet opening
+        [ p [ class "eyebrow" ] [ text "Sealed" ]
         , h2 [] [ text ("From " ++ sender) ]
         , if known == Nothing && letter.from /= "" then
             p [ class "meta" ] [ text (shortAddress letter.from) ]
+
           else
             text ""
         , p [ class "meta" ] [ text (opensOn model.zone model.now letter.releaseRound) ]
         , if opening then
             p [ class "lede" ] [ text "The seal gives way." ]
+
           else
             text ""
         , div [ class "row" ]
-            [ button
-                [ type_ "button"
-                , class "btn btn-primary"
-                , disabled opening
+            [ primaryButton
+                [ disabled opening
                 , onClick (OpenSealed letter.raw)
                 ]
-                [ text
-                    (if opening then
-                        "Opening…"
-                     else
-                        "Open"
-                    )
-                ]
+                (if opening then
+                    "Opening…"
+
+                 else
+                    "Open"
+                )
             ]
         ]
 
 
 openedLetter : Time.Zone -> Letter -> Html Msg
 openedLetter zone letter =
-    div [ class "card" ]
+    letterSheet False
         [ h2 [] [ text (if letter.subject == "" then "A letter" else letter.subject) ]
         , p [ class "meta" ] [ text ("From " ++ (if letter.from == "" then "A friend" else letter.from)) ]
         , p [ class "meta" ]
@@ -1879,6 +1898,7 @@ openedLetter zone letter =
                 (humanWhen zone
                     (if letter.sentAt /= "" then
                         letter.sentAt
+
                      else
                         letter.receivedAt
                     )
@@ -1896,13 +1916,15 @@ outboxPage model =
         , p [ class "quiet" ] [ text "Sending one on needs a connection with your friend." ]
         , if List.isEmpty model.outbox then
             p [ class "quiet" ] [ text "Nothing is waiting to go out." ]
+
           else
             div [ class "stack" ] (List.map (outboxItem model.zone) model.outbox)
         , if List.isEmpty model.outbox then
             text ""
+
           else
             div [ class "row" ]
-                [ button [ type_ "button", class "btn btn-ghost", onClick RequestOutboxArchive ] [ text "Archive outbox" ]
+                [ ghostButton [ onClick RequestOutboxArchive ] "Archive outbox"
                 ]
         , p [ class "meta" ] [ text ("Archived: " ++ String.fromInt (List.length model.archivedOutbox)) ]
         , div [ class "stack" ] (List.map archivedOutbox model.archivedOutbox)
@@ -1911,7 +1933,7 @@ outboxPage model =
 
 outboxItem : Time.Zone -> OutboxItem -> Html Msg
 outboxItem zone item =
-    div [ class "card" ]
+    letterSheet False
         [ div [ class "row" ]
             [ h2 [] [ text item.subject ]
             , span [ class "pill" ] [ text (deliveryLabel item.status) ]
@@ -1921,6 +1943,7 @@ outboxItem zone item =
                 ("To "
                     ++ (if item.recipientName /= "" then
                             item.recipientName
+
                         else
                             shortAddress item.recipient
                        )
@@ -1929,10 +1952,12 @@ outboxItem zone item =
         , p [ class "meta" ] [ text (humanWhen zone item.createdAt) ]
         , if item.error == "" then
             text ""
+
           else
             p [ class "field-error" ] [ text item.error ]
         , if item.status == "failed" || item.status == "pending" then
-            button [ type_ "button", class "btn btn-ghost", onClick (RetryEnvelope item.id) ] [ text "Retry" ]
+            ghostButton [ onClick (RetryEnvelope item.id) ] "Retry"
+
           else
             text ""
         ]
@@ -1943,8 +1968,8 @@ archivedOutbox item =
     div [ class "card" ]
         [ p [] [ text item.subject ]
         , div [ class "row" ]
-            [ button [ type_ "button", class "btn btn-ghost", onClick (RestoreOutbox item.id) ] [ text "Restore" ]
-            , button [ type_ "button", class "btn btn-ghost", onClick (DeleteArchivedOutbox item.id) ] [ text "Delete" ]
+            [ ghostButton [ onClick (RestoreOutbox item.id) ] "Restore"
+            , ghostButton [ onClick (DeleteArchivedOutbox item.id) ] "Delete"
             ]
         ]
 
@@ -1956,13 +1981,15 @@ sentPage model =
         , p [ class "lede" ] [ text "A copy stays on this desk, whether or not it has arrived." ]
         , if List.isEmpty model.sent then
             p [ class "quiet" ] [ text "When you seal a letter, the full text remains here." ]
+
           else
             div [ class "stack" ] (List.map (sentLetter model.zone) model.sent)
         , if List.isEmpty model.sent then
             text ""
+
           else
             div [ class "row" ]
-                [ button [ type_ "button", class "btn btn-ghost", onClick RequestSentArchive ] [ text "Archive sent letters" ]
+                [ ghostButton [ onClick RequestSentArchive ] "Archive sent letters"
                 ]
         , p [ class "meta" ] [ text ("Archived: " ++ String.fromInt (List.length model.archivedSent)) ]
         , div [ class "stack" ] (List.map archivedSent model.archivedSent)
@@ -1971,7 +1998,7 @@ sentPage model =
 
 sentLetter : Time.Zone -> SentLetter -> Html Msg
 sentLetter zone letter =
-    div [ class "card" ]
+    letterSheet False
         [ div [ class "row" ]
             [ h2 [] [ text letter.subject ]
             , span [ class "pill" ] [ text (deliveryLabel letter.status) ]
@@ -1982,6 +2009,7 @@ sentLetter zone letter =
                 (humanWhen zone
                     (if letter.sentAtLocal /= "" then
                         letter.sentAtLocal
+
                      else
                         letter.sentAt
                     )
@@ -1996,8 +2024,8 @@ archivedSent letter =
     div [ class "card" ]
         [ p [] [ text letter.subject ]
         , div [ class "row" ]
-            [ button [ type_ "button", class "btn btn-ghost", onClick (RestoreSent letter.id) ] [ text "Restore" ]
-            , button [ type_ "button", class "btn btn-ghost", onClick (DeleteArchivedSent letter.id) ] [ text "Delete" ]
+            [ ghostButton [ onClick (RestoreSent letter.id) ] "Restore"
+            , ghostButton [ onClick (DeleteArchivedSent letter.id) ] "Delete"
             ]
         ]
 
@@ -2022,7 +2050,7 @@ helpPage =
                 "No. Your name is what a friend sees. The address stays with this browser until you restore a backup."
             ]
         , div [ class "row" ]
-            [ button [ type_ "button", class "btn btn-ghost", onClick (Go Desk) ] [ text "Return to desk" ]
+            [ ghostButton [ onClick (Go Desk) ] "Return to desk"
             ]
         ]
 
@@ -2077,24 +2105,28 @@ confirmationDialog action =
                     )
                 ]
             , div [ class "row" ]
-                [ button [ type_ "button", class "btn btn-ghost", onClick CancelConfirmation ] [ text "Cancel" ]
-                , button [ type_ "button", class "btn btn-primary", onClick ConfirmAction ] [ text "Confirm" ]
+                [ ghostButton [ onClick CancelConfirmation ] "Cancel"
+                , primaryButton [ onClick ConfirmAction ] "Confirm"
                 ]
             ]
         ]
 
 
-navButton : String -> Bool -> Msg -> Html Msg
-navButton label current msg =
-    button
-        ([ type_ "button", class "nav-btn", onClick msg ]
-            ++ (if current then
-                    [ attribute "aria-current" "page" ]
-                else
-                    []
-               )
-        )
-        [ text label ]
+sectionTab : String -> Bool -> Msg -> Html Msg
+sectionTab label current msg =
+    SectionNav.tab
+        { label = label
+        , short = Just label
+        , current = current
+        , attrs =
+            onClick msg
+                :: (if current then
+                        [ attribute "aria-current" "page" ]
+
+                    else
+                        []
+                   )
+        }
 
 
 moreMenu : Model -> Html Msg
@@ -2103,59 +2135,36 @@ moreMenu model =
         current =
             model.page == Outbox || model.page == Sent || model.page == Help
     in
-    div [ class "more-menu" ]
-        [ button
-            ([ type_ "button"
-             , class "nav-btn"
-             , attribute "aria-expanded" (boolAttr model.moreOpen)
-             , attribute "aria-controls" "more-panel"
-             , onClick ToggleMore
-             ]
-                ++ (if current then
-                        [ attribute "aria-current" "page" ]
-                    else
-                        []
-                   )
-            )
-            [ text "More" ]
-        , if model.moreOpen then
-            div [ class "more-panel", id "more-panel" ]
-                [ navButton ("Outbox (" ++ String.fromInt (List.length model.outbox) ++ ")") (model.page == Outbox) (Go Outbox)
-                , navButton ("Sent (" ++ String.fromInt (List.length model.sent) ++ ")") (model.page == Sent) (Go Sent)
-                , navButton "Help" (model.page == Help) (Go Help)
-                ]
-          else
-            text ""
-        ]
+    SectionNav.more
+        { open = model.moreOpen
+        , current = current
+        , toggleId = "more-toggle"
+        , panelId = "more-panel"
+        , onToggle = ToggleMore
+        , items =
+            [ sectionTab ("Outbox (" ++ String.fromInt (List.length model.outbox) ++ ")") (model.page == Outbox) (Go Outbox)
+            , sectionTab ("Sent (" ++ String.fromInt (List.length model.sent) ++ ")") (model.page == Sent) (Go Sent)
+            , sectionTab "Help" (model.page == Help) (Go Help)
+            ]
+        }
 
 
 themeButton : Model -> Html Msg
 themeButton model =
-    button [ type_ "button", class "btn btn-ghost theme-btn", onClick ToggleTheme ]
-        [ text
-            (if model.theme == "dark" then
-                "Light"
-             else
-                "Dark"
-            )
-        ]
+    Button.theme { dark = model.theme == "dark", onPress = ToggleTheme }
 
 
 installHintView : Model -> Html Msg
 installHintView model =
     if not model.installOffer || model.installDismissed then
         text ""
+
     else
-        aside
-            [ class "install-hint"
-            , attribute "data-testid" "install-hint"
-            ]
-            [ p [] [ text "Rosemaries can sit on your home screen. Only if you want it. You can still add it later from the browser menu." ]
-            , div [ class "row" ]
-                [ button [ type_ "button", class "btn btn-primary", onClick AcceptInstall ] [ text "Add" ]
-                , button [ type_ "button", class "btn btn-ghost", onClick DismissInstall ] [ text "No thanks" ]
-                ]
-            ]
+        InstallHint.view
+            { message = "Rosemaries can sit on your home screen. Only if you want it. You can still add it later from the browser menu."
+            , onAdd = AcceptInstall
+            , onDismiss = DismissInstall
+            }
 
 
 offlineNote : String -> Html msg
@@ -2176,30 +2185,26 @@ noticeView maybeNotice =
                     , attribute "role"
                         (if note.tone == Error then
                             "alert"
+
                          else
                             "status"
                         )
                     ]
                     [ p [] [ text note.text ]
-                    , button [ type_ "button", class "btn", onClick DismissNotice ] [ text "Dismiss" ]
+                    , plainButton [ onClick DismissNotice ] "Dismiss"
                     ]
         ]
 
 
 choiceButton : String -> Bool -> Msg -> Html Msg
 choiceButton label pressed msg =
-    button
-        [ type_ "button"
-        , class "choice"
-        , attribute "aria-pressed" (boolAttr pressed)
-        , onClick msg
-        ]
-        [ text label ]
+    Choice.view { label = label, pressed = pressed, onPress = msg }
 
 
 contactChip : Contact -> Html Msg
 contactChip contact =
-    button [ type_ "button", class "btn btn-ghost chip", onClick (SelectContact contact.address) ]
+    Button.view Button.Ghost
+        [ class "btn btn-ghost chip", onClick (SelectContact contact.address) ]
         [ text contact.name ]
 
 
@@ -2207,6 +2212,7 @@ fieldError : String -> String -> Html msg
 fieldError errorId message =
     if message == "" then
         text ""
+
     else
         p [ class "field-error", id errorId, attribute "role" "alert" ] [ text message ]
 
@@ -2215,6 +2221,7 @@ described : String -> String -> List (Html.Attribute msg)
 described errorId message =
     if message == "" then
         []
+
     else
         [ attribute "aria-describedby" errorId
         , attribute "aria-invalid" "true"
@@ -2225,9 +2232,50 @@ boolAttr : Bool -> String
 boolAttr flag =
     if flag then
         "true"
+
     else
         "false"
 
+
+sprig : Html msg
+sprig =
+    span [ class "sprig", attribute "aria-hidden" "true" ] []
+
+
+sprigOnWax : Html msg
+sprigOnWax =
+    span [ class "sprig-on-wax", attribute "aria-hidden" "true" ] []
+
+
+primaryButton : List (Html.Attribute Msg) -> String -> Html Msg
+primaryButton attrs label =
+    Button.view Button.Primary attrs [ text label ]
+
+
+ghostButton : List (Html.Attribute Msg) -> String -> Html Msg
+ghostButton attrs label =
+    Button.view Button.Ghost attrs [ text label ]
+
+
+plainButton : List (Html.Attribute Msg) -> String -> Html Msg
+plainButton attrs label =
+    Button.view Button.Plain attrs [ text label ]
+
+
+letterSheet : Bool -> List (Html Msg) -> Html Msg
+letterSheet opening children =
+    LetterCard.view
+        [ class
+            ("letter-card card"
+                ++ (if opening then
+                        " is-opening"
+
+                    else
+                        ""
+                   )
+            )
+        ]
+        children
 
 sealNeedsConnection : String
 sealNeedsConnection =

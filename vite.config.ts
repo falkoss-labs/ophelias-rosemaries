@@ -1,4 +1,3 @@
-import tailwindcss from '@tailwindcss/vite'
 import elmPlugin from 'vite-plugin-elm'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
@@ -21,7 +20,6 @@ export default defineConfig({
   base,
   plugins: [
     elmPlugin(),
-    tailwindcss(),
     // The service worker precaches the desk shell only. Letters and drafts stay in
     // localStorage and are not read, rewritten, or cleared when the shell updates.
     // A new worker waits until open tabs close, so a letter in progress is left alone.

@@ -1,64 +1,19 @@
-@import "tailwindcss";
-
-@theme {
-  --font-serif: "Fraunces", "Iowan Old Style", Palatino, serif;
-  --font-sans: "Outfit", "Avenir Next", sans-serif;
-}
+@import "../vendor/ophelias-flowers/flowers.css";
 
 :root,
 :root[data-theme="dark"] {
-  color-scheme: dark;
-  --color-paper: #141c18;
-  --color-sheet: #1c2621;
-  --color-ink: #f6f1e6;
-  --color-ink-soft: #c9d4cb;
-  --color-line: #6d8176;
-  --color-moss: #347556;
-  --color-moss-deep: #214a36;
-  --color-on-moss: #f4f7f2;
-  --color-wax: #a34d56;
-  --color-wax-deep: #7c3840;
-  --color-on-wax: #fff6f4;
-  --color-danger: #f3c2bc;
-  --color-danger-bg: #3a2426;
-  --color-success: #d5eadc;
-  --color-success-bg: #1a3328;
-  --color-info-bg: #24302b;
-  --color-focus: #d5ead0;
-  --color-nav: #24362d;
   --color-live: #8fceb0;
-  --color-wait: #e2c27a;
-  --color-wash-sage: rgba(120, 168, 140, 0.18);
-  --color-wash-blush: rgba(180, 110, 110, 0.14);
-  --shadow: rgba(0, 0, 0, 0.35);
   --sprig: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M32 54V14M32 22c-8-1-12-8-13-14 7 2 11 7 13 14zM32 26c8-1 13-7 14-13-7 1-12 6-14 13zM32 34c-8 0-13-6-15-13 8 1 13 6 15 13zM32 38c8 0 13-5 15-12-8 0-13 5-15 12zM32 46c-7 1-12-4-14-11 7 0 12 5 14 11zM32 48c7 1 12-3 14-9-7 0-12 4-14 9z'/%3E%3C/svg%3E");
 }
 
 :root[data-theme="light"] {
-  color-scheme: light;
-  --color-paper: #f6f1e6;
-  --color-sheet: #fffaf4;
-  --color-ink: #1c2820;
-  --color-ink-soft: #3e5146;
-  --color-line: #8a7d6c;
-  --color-moss: #1f4d38;
-  --color-moss-deep: #173c2c;
-  --color-on-moss: #f7f4ec;
-  --color-wax: #7a2e36;
-  --color-wax-deep: #5c2228;
-  --color-on-wax: #fff8f5;
-  --color-danger: #7a2e36;
-  --color-danger-bg: #f8e4e0;
-  --color-success: #1c4634;
-  --color-success-bg: #e4f0e7;
-  --color-info-bg: #efe8dc;
-  --color-focus: #1a4030;
-  --color-nav: #e3eee6;
   --color-live: #1f4d38;
-  --color-wait: #8a5a12;
-  --color-wash-sage: rgba(47, 107, 78, 0.16);
-  --color-wash-blush: rgba(138, 62, 68, 0.1);
-  --shadow: rgba(60, 40, 20, 0.12);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 html {
@@ -87,6 +42,7 @@ body::before {
 
 #root {
   position: relative;
+  z-index: 1;
   min-height: 100vh;
 }
 
@@ -147,46 +103,7 @@ p {
 .app {
   width: min(72rem, 100%);
   margin: 0 auto;
-  padding: 1.15rem 1rem 6.75rem;
-}
-
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 1.25rem;
-}
-
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  min-height: 44px;
-  padding: 0.15rem 0.2rem;
-  border: 0;
-  background: transparent;
-  text-align: left;
-  cursor: pointer;
-}
-
-.brand-copy {
-  display: flex;
-  flex-direction: column;
-  line-height: 1;
-}
-
-.brand-kicker {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 500;
-  font-size: 0.98rem;
-}
-
-.brand-title {
-  font-family: var(--font-serif);
-  font-size: 1.35rem;
-  letter-spacing: -0.03em;
+  padding: 1.15rem 1rem 2rem;
 }
 
 .sprig {
@@ -194,7 +111,12 @@ p {
   width: calc(2.7rem * 618 / 857);
   height: 2.7rem;
   flex: none;
+  align-self: flex-start;
   background: url("./logo-sprig.png") center / contain no-repeat;
+}
+
+.brand .sprig {
+  align-self: center;
 }
 
 .sprig-on-wax {
@@ -205,65 +127,9 @@ p {
   mask: var(--sprig) center / contain no-repeat;
 }
 
-.section-nav {
-  display: flex;
-  align-items: center;
-  gap: 0.2rem;
-  min-width: 0;
-}
-
-.nav-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0.35rem 0.75rem;
-  border: 0;
-  border-radius: 999px;
-  background: transparent;
-  color: var(--color-ink-soft);
-  font-size: 0.92rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.nav-btn[aria-current="page"] {
-  background: var(--color-nav);
-  color: var(--color-ink);
-  box-shadow: inset 0 -2px 0 var(--color-moss);
-}
-
-.more-menu {
-  position: relative;
-}
-
-.more-panel {
-  position: absolute;
-  top: calc(100% + 0.4rem);
-  right: 0;
-  z-index: 25;
-  display: grid;
-  gap: 0.25rem;
-  min-width: 12.5rem;
-  padding: 0.45rem;
-  border: 1px solid var(--color-line);
-  border-radius: 1rem;
-  background: var(--color-sheet);
-  box-shadow: 0 16px 40px var(--shadow);
-}
-
-.more-panel .nav-btn {
-  justify-content: flex-start;
-  border-radius: 0.75rem;
-}
-
-.theme-btn {
-  flex: none;
-}
-
 .screen {
   width: min(40rem, 100%);
-  margin: 0 auto;
+  margin: 1.25rem auto 0;
 }
 
 .home {
@@ -328,15 +194,6 @@ p {
   font-weight: 600;
 }
 
-.field {
-  width: 100%;
-  box-sizing: border-box;
-  border: 1px solid var(--color-line);
-  border-radius: 0.95rem;
-  background: var(--color-paper);
-  padding: 0.7rem 0.85rem;
-}
-
 textarea.field {
   resize: vertical;
   line-height: 1.5;
@@ -363,33 +220,9 @@ textarea.field {
   line-height: 1.4;
 }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 44px;
-  padding: 0.45rem 0.95rem;
-  border-radius: 999px;
-  border: 1px solid var(--color-line);
-  background: transparent;
-  color: var(--color-ink);
-  font-weight: 600;
-  cursor: pointer;
-}
-
 .btn:disabled {
   cursor: wait;
   opacity: 0.7;
-}
-
-.btn-primary {
-  border-color: var(--color-moss-deep);
-  background: var(--color-moss);
-  color: var(--color-on-moss);
-}
-
-.btn-ghost {
-  background: var(--color-paper);
 }
 
 .row {
@@ -398,36 +231,6 @@ textarea.field {
   gap: 0.5rem;
   align-items: center;
   margin-top: 0.7rem;
-}
-
-.choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.45rem;
-}
-
-.choice {
-  min-height: 44px;
-  padding: 0.4rem 0.85rem;
-  border-radius: 999px;
-  border: 1px solid var(--color-line);
-  background: var(--color-paper);
-  color: var(--color-ink);
-  cursor: pointer;
-}
-
-.choice[aria-pressed="true"],
-.choice[aria-selected="true"] {
-  border-color: var(--color-moss-deep);
-  background: var(--color-moss);
-  color: var(--color-on-moss);
-}
-
-.tabs {
-  display: flex;
-  gap: 0.4rem;
-  margin: 0.9rem 0 0.2rem;
 }
 
 .pair-paths {
@@ -492,44 +295,9 @@ textarea.field {
   color: var(--color-ink);
 }
 
-.seal-wax {
-  display: grid;
-  place-items: center;
-  width: 7.4rem;
-  height: 7.4rem;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 34% 30%, rgba(255, 248, 244, 0.32), transparent 34%),
-    radial-gradient(circle at 50% 55%, var(--color-wax) 60%, var(--color-wax-deep) 100%);
-  box-shadow:
-    inset 0 0 0 3px rgba(255, 246, 242, 0.38),
-    inset 0 0 0 9px rgba(70, 18, 22, 0.16),
-    0 12px 22px var(--shadow);
-}
-
-.seal-caption {
-  font-family: var(--font-serif);
-  font-size: 1.15rem;
-  font-weight: 560;
-}
-
-.notice-slot,
-.install-hint {
+.notice-slot {
   width: min(40rem, 100%);
   margin: 0 auto 0.9rem;
-}
-
-.install-hint {
-  border: 1px solid var(--color-line);
-  border-radius: 1rem;
-  background: var(--color-sheet);
-  padding: 0.85rem 0.95rem 0.95rem;
-}
-
-.install-hint p {
-  margin-bottom: 0.7rem;
-  color: var(--color-ink-soft);
-  line-height: 1.5;
 }
 
 .lede + .quiet,
@@ -606,21 +374,8 @@ textarea.field {
 }
 
 .letter-card {
-  position: relative;
   overflow: hidden;
-}
-
-.letter-card .wax-dot {
-  position: absolute;
-  top: 0.9rem;
-  right: 0.9rem;
-  width: 2.35rem;
-  height: 2.35rem;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 35% 30%, rgba(255, 248, 244, 0.35), transparent 36%),
-    var(--color-wax);
-  box-shadow: inset 0 0 0 2px rgba(255, 246, 242, 0.35);
+  padding-right: 3.4rem;
 }
 
 .meta {
@@ -722,9 +477,12 @@ textarea.field {
   box-shadow: 0 24px 60px var(--shadow);
 }
 
-.welcome {
+/* Flowers.Welcome has no slot for the desk name, so the field sits between the lines and the begin button. */
+.welcome-desk {
   width: min(36rem, 100%);
-  margin: 4.5vh auto 0;
+  margin: 8vh auto 0;
+  display: flex;
+  flex-direction: column;
 }
 
 .welcome .sprig {
@@ -739,8 +497,16 @@ textarea.field {
   margin-bottom: 0.4rem;
 }
 
-.welcome .lede + .lede {
-  margin-top: 0.55rem;
+.welcome-desk > .welcome {
+  display: contents;
+}
+
+.welcome-name {
+  order: 1;
+}
+
+.welcome-desk .actions {
+  order: 2;
 }
 
 .boot {
@@ -759,47 +525,8 @@ textarea.field {
 }
 
 @media (max-width: 720px) {
-  .section-nav {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 20;
-    justify-content: space-between;
-    gap: 0;
-    padding: 0.15rem 0.2rem calc(0.2rem + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--color-line);
-    background: var(--color-sheet);
-  }
-
-  .nav-btn {
-    flex: 1;
-    padding: 0.25rem 0.15rem;
-    font-size: 0.72rem;
-    border-radius: 0.8rem;
-  }
-
-  .nav-btn[aria-current="page"] {
-    box-shadow: inset 0 2px 0 var(--color-moss);
-  }
-
-  .more-menu {
-    flex: 1;
-    display: flex;
-  }
-
-  .more-menu > .nav-btn {
-    width: 100%;
-  }
-
-  .more-panel {
-    top: auto;
-    bottom: calc(100% + 0.45rem);
-    right: 0.25rem;
-  }
-
-  .brand-title {
-    font-size: 1.15rem;
+  .app {
+    padding-bottom: 6.75rem;
   }
 
   .sprig {
@@ -818,14 +545,6 @@ textarea.field {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .seal-button:hover .seal-wax {
-    transform: translateY(-2px) rotate(-3deg);
-  }
-
-  .seal-button:active .seal-wax {
-    transform: translateY(1px) scale(0.98);
-  }
-
   .letter-card.is-opening {
     animation: unseal 720ms ease;
   }
