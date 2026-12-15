@@ -220,11 +220,6 @@ textarea.field {
   line-height: 1.4;
 }
 
-.btn:disabled {
-  cursor: wait;
-  opacity: 0.7;
-}
-
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -241,12 +236,11 @@ textarea.field {
 
 .pair-path {
   width: 100%;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
   text-align: left;
-  border: 1px solid var(--color-line);
-  border-radius: 1.2rem;
-  background: var(--color-paper);
-  padding: 0.95rem 1rem;
-  cursor: pointer;
+  padding-block: 0.85rem;
 }
 
 .pair-path strong {
@@ -336,8 +330,6 @@ textarea.field {
 
 .notice .btn {
   flex: none;
-  background: transparent;
-  color: inherit;
 }
 
 .status-line {
@@ -477,14 +469,6 @@ textarea.field {
   box-shadow: 0 24px 60px var(--shadow);
 }
 
-/* Flowers.Welcome has no slot for the desk name, so the field sits between the lines and the begin button. */
-.welcome-desk {
-  width: min(36rem, 100%);
-  margin: 8vh auto 0;
-  display: flex;
-  flex-direction: column;
-}
-
 .welcome .sprig {
   display: block;
   width: 7.4rem;
@@ -497,16 +481,8 @@ textarea.field {
   margin-bottom: 0.4rem;
 }
 
-.welcome-desk > .welcome {
-  display: contents;
-}
-
-.welcome-name {
-  order: 1;
-}
-
-.welcome-desk .actions {
-  order: 2;
+.welcome-extra .lbl:first-child {
+  margin-top: 0;
 }
 
 .boot {
