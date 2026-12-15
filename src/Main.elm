@@ -11,7 +11,7 @@ import Flowers.SectionNav as SectionNav
 import Flowers.TopBar as TopBar
 import Flowers.WaxSeal as WaxSeal
 import Flowers.Welcome as FlowersWelcome
-import Html exposing (Html, button, details, div, form, h1, h2, img, label, p, span, strong, summary, text)
+import Html exposing (Html, details, div, form, h1, h2, img, label, p, span, strong, summary, text)
 import Html.Attributes exposing (alt, attribute, class, disabled, for, id, placeholder, readonly, rows, src, type_, value)
 import Html.Events exposing (onClick, onInput, onSubmit)
 import Json.Decode as D
@@ -1235,8 +1235,23 @@ welcome model =
                 ]
             , themeButton model
             ]
-        , form [ class "welcome-desk", onSubmit SubmitWelcome ]
-            [ FlowersWelcome.view
+        , form [ onSubmit SubmitWelcome ]
+            [ FlowersWelcome.viewWith
+                [ div [ class "welcome-name" ]
+                    [ label [ class "lbl", for "welcome-name" ] [ text "Your name" ]
+                    , Field.input
+                        ([ id "welcome-name"
+                         , type_ "text"
+                         , value model.name
+                         , placeholder "A name they will know"
+                         , attribute "autocomplete" "name"
+                         , onInput NameChanged
+                         ]
+                            ++ described "welcome-name-error" model.nameError
+                        )
+                    , fieldError "welcome-name-error" model.nameError
+                    ]
+                ]
                 { title = "Welcome"
                 , mark = sprig
                 , ledes =
@@ -1255,20 +1270,6 @@ welcome model =
                         "Open my desk"
                 , onBegin = SubmitWelcome
                 }
-            , div [ class "welcome-name" ]
-                [ label [ class "lbl", for "welcome-name" ] [ text "Your name" ]
-                , Field.input
-                    ([ id "welcome-name"
-                     , type_ "text"
-                     , value model.name
-                     , placeholder "A name they will know"
-                     , attribute "autocomplete" "name"
-                     , onInput NameChanged
-                     ]
-                        ++ described "welcome-name-error" model.nameError
-                    )
-                , fieldError "welcome-name-error" model.nameError
-                ]
             ]
         ]
 
@@ -1412,11 +1413,13 @@ pairStep model =
 chooseRole : Html Msg
 chooseRole =
     div [ class "pair-paths" ]
-        [ button [ type_ "button", class "pair-path", onClick BeginInvite ]
+        [ Button.view Button.Ghost
+            [ class "pair-path", onClick BeginInvite ]
             [ strong [] [ text "Invite a friend" ]
             , span [] [ text "You begin, and a link goes to them." ]
             ]
-        , button [ type_ "button", class "pair-path", onClick BeginJoin ]
+        , Button.view Button.Ghost
+            [ class "pair-path", onClick BeginJoin ]
             [ strong [] [ text "Join a friend" ]
             , span [] [ text "You have an invitation from them." ]
             ]
@@ -1486,7 +1489,7 @@ inviteAnswer model =
                 div []
                     [ label [ class "lbl", for "friend-answer" ] [ text "Their link or answer" ]
                     , Field.area
-                        ([ class "field mono"
+                        ([ class "mono"
                          , id "friend-answer"
                          , rows 3
                          , value model.pastedAnswer
@@ -1541,7 +1544,7 @@ joinPrepare model =
             , p [ class "quiet" ] [ text "A link or an invitation can be pasted here. Opening it does not send a letter. It works when you are both on your desks." ]
             , label [ class "lbl", for "friend-invitation" ] [ text "Their link or invitation" ]
             , Field.area
-                ([ class "field mono"
+                ([ class "mono"
                  , id "friend-invitation"
                  , rows 3
                  , value model.pastedInvitation
@@ -1614,7 +1617,7 @@ linkField fieldId labelText url =
     div []
         [ label [ class "lbl", for fieldId ] [ text labelText ]
         , Field.area
-            [ class "field mono share-link"
+            [ class "mono share-link"
             , id fieldId
             , rows 2
             , readonly True
@@ -1639,7 +1642,7 @@ signalText fieldId labelText envelope copyMsg copyKey copyLabel model =
     div []
         [ label [ class "lbl", for fieldId ] [ text labelText ]
         , Field.area
-            [ class "field mono"
+            [ class "mono"
             , id fieldId
             , rows 3
             , readonly True
@@ -1696,14 +1699,14 @@ identityCard model =
             , ghostButton [ onClick DownloadIdentity ] "Download"
             ]
         , Field.area
-            [ class "field mono"
+            [ class "mono"
             , rows 4
             , readonly True
             , value model.identityBackup
             ]
         , label [ class "lbl", for "restore-json" ] [ text "Backup to restore" ]
         , Field.area
-            [ class "field mono"
+            [ class "mono"
             , id "restore-json"
             , rows 5
             , value model.importBackup
@@ -1743,7 +1746,7 @@ composer model =
             ]
         , label [ class "lbl", for "their-address" ] [ text "Their address" ]
         , Field.area
-            ([ class "field mono"
+            ([ class "mono"
              , id "their-address"
              , rows 2
              , value model.recipient
@@ -1804,7 +1807,7 @@ composer model =
         , p [ class "meta" ] [ text (releaseSummary model.zone model.now choice) ]
         , label [ class "lbl", for "letter-body" ] [ text "The letter" ]
         , Field.area
-            ([ class "field letter-body"
+            ([ class "letter-body"
              , id "letter-body"
              , rows 11
              , value model.body
@@ -2204,7 +2207,7 @@ choiceButton label pressed msg =
 contactChip : Contact -> Html Msg
 contactChip contact =
     Button.view Button.Ghost
-        [ class "btn btn-ghost chip", onClick (SelectContact contact.address) ]
+        [ class "chip", onClick (SelectContact contact.address) ]
         [ text contact.name ]
 
 
@@ -2266,7 +2269,7 @@ letterSheet : Bool -> List (Html Msg) -> Html Msg
 letterSheet opening children =
     LetterCard.view
         [ class
-            ("letter-card card"
+            ("card"
                 ++ (if opening then
                         " is-opening"
 
